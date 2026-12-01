@@ -4,7 +4,7 @@
 cleaning tones on-device and plays them through the phone’s media speaker.
 The Android app works offline and has no third-party runtime dependencies.
 
-[Download Resonate 1.2.2](https://github.com/vbs-0/resonate/releases/download/v1.2.2/Resonate.apk) ·
+[Download Resonate 1.2.2](https://raw.githubusercontent.com/vbs-0/resonate/5ba5ef65c4537de60efeee323187baf784ac82e2/v1.2.2/Resonate.apk) ·
 [Release notes](https://github.com/vbs-0/resonate/releases) ·
 [Apache 2.0 license](LICENSE)
 
