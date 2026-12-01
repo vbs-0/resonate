@@ -1,82 +1,71 @@
-# Resonate
+# Resonate Speaker Cleaner
 
-Resonate is a speaker cleaning utility. It synthesizes a pulsed 165 Hz tone and
-a 280–720 Hz sweep with Rust.
+**Rust-powered, open-source speaker cleaner for Android.** Resonate generates
+cleaning tones on-device and plays them through the phone’s media speaker.
+The Android app works offline and has no third-party runtime dependencies.
 
-## Android
+[Download Resonate 1.2.2](https://github.com/vbs-0/resonate/releases/download/v1.2.2/Resonate.apk) ·
+[Release notes](https://github.com/vbs-0/resonate/releases) ·
+[Apache 2.0 license](LICENSE)
 
-Open `Resonate.apk` on a device running Android 7.0 or later and follow the
-Android installer prompt. Launch **Speaker Cleaner** from the app drawer.
-The app works offline and uses the built-in media speaker. Select a mode and
-duration, then tap **Start cleaning**. Each cycle starts at maximum media volume.
-Use the phone’s volume buttons to turn it down. The app restores the previous
-volume when the cycle ends if you left it at maximum. Tapping **Stop cleaning**
-or leaving the app also ends playback.
+## Android app
 
-To add the Quick Settings shortcut, open **Quick Settings → Edit** and drag
-**Speaker Cleaner** from **Third-party app tiles** into your active tiles.
-Tap the tile to open the app, then tap **Start cleaning** to play a tone.
+| Requirement | Details |
+| --- | --- |
+| Android | 7.0 or later (API 24+) |
+| Device architectures | ARM64, ARMv7, x86-64 |
+| Package | `com.resonate.speakercleaner` |
+| APK size | 29 KB |
 
-The native Android activity handles audio routing and controls. The Rust
-engine generates a three-second PCM loop on demand and caches the last tone.
-There are no third-party runtime dependencies or recorded audio assets.
+- **Water eject** uses a pulsed 165 Hz tone. **Dust sweep** sweeps from 280 to 720 Hz.
+- Choose a **15-, 30-, or 60-second** cycle. Tap **Stop cleaning** to stop early.
+- The interface follows the system’s light or dark theme.
+- Add **Speaker Cleaner** from **Quick Settings → Edit** for a shortcut to the app.
+
+Open the APK on your device, follow Android’s install prompt, and launch
+**Speaker Cleaner**. Disconnect headphones and Bluetooth audio, then select your
+mode and tap **Start cleaning**. Playback begins at maximum media volume. The
+phone’s volume buttons can turn it down. Resonate restores the previous volume
+if the cycle ends while the volume is still at the level set by the app.
+
+## Built with Rust and Java
+
+- [Rust tone engine](android/native/engine.rs) generates a three-second PCM loop
+  on demand. Playback caches the last generated tone.
+- [C JNI bridge](android/native/jni.c) passes PCM samples to Android. Native
+  Java views and Android’s `AudioTrack` handle the interface, routing, and playback.
+- The [local browser edition](src/main.rs) shares the waveform generator.
+- R8 shrinks the Java layer. The build uses size optimization and link-time
+  optimization for Rust and strips the native library.
 
 The [RealmeParts implementation](https://github.com/mizdrake7/device_realme_r5x/commit/63782a7a5db2d0af7ce27029a69241a1cb5ef710)
-adds a settings activity, a bundled tone, and the vendor-specific
-`status_earpiece_clean` audio toggle. Resonate uses Android’s public media
-APIs and runs independently of the ROM’s Settings app.
+was a reference for the speaker-cleaning feature. Resonate runs independently
+of ROM Settings using Android’s public media APIs.
 
-### Build the APK
+## Build the APK
 
-Install Android SDK Platform 35, Build-Tools 35.0.0, NDK r27c, a JDK, and Rust on
-Linux or macOS. Point `ANDROID_SDK_ROOT` and `ANDROID_NDK_HOME` to those tools,
-then run:
+Install Android SDK Platform 35, Build-Tools 35.0.0, NDK r27c, a JDK, Rust, and
+zip on Linux or macOS. Set `ANDROID_SDK_ROOT` and `ANDROID_NDK_HOME`, then run:
 
 ```sh
 rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 ./android/build-apk.sh
 ```
 
-The script signs `Resonate.apk` with the local Android debug key for sideloading.
+The script creates a debug-signed `Resonate.apk` for sideloading. Set
+`ANDROID_DEBUG_KEYSTORE` to the matching key when building an update for an
+existing installation.
 
-## Browser edition
-
-With a stable Rust toolchain installed, run:
+## Run the browser edition
 
 ```sh
 cargo run --release
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000) in a modern browser.
+Open [127.0.0.1:3000](http://127.0.0.1:3000) on the computer running Resonate.
+To use a phone on the same Wi-Fi network, set `RESONATE_ADDR=0.0.0.0:3000`
+and open the computer’s local IP address at port 3000 on the phone.
 
-## Use
+## License
 
-Select **Water eject** for a pulsed 165 Hz tone or **Dust sweep** for a frequency
-sweep from 280 to 720 Hz. Choose a 15-, 30-, or 60-second cycle and start at a
-comfortable volume. Disconnect headphones or Bluetooth audio if you want
-playback through the device's own speaker. A cycle ends automatically, and the
-stop button ends it early.
-
-Tones may help dislodge loose moisture or debris at the speaker grille. They
-cannot repair damage.
-
-Set `RESONATE_ADDR` to change the listen address or port. The default address
-keeps the app local to your machine.
-
-## Play through a phone speaker
-
-On a computer connected to the same Wi-Fi as the phone, run:
-
-```sh
-# macOS or Linux
-RESONATE_ADDR=0.0.0.0:3000 cargo run --release
-```
-
-```powershell
-# Windows PowerShell
-$env:RESONATE_ADDR = "0.0.0.0:3000"
-cargo run --release
-```
-
-On the phone, open the computer’s Wi-Fi IP address on port 3000 in the browser.
-The sound plays through the phone’s selected audio output.
+Resonate is open source under the [Apache License, Version 2.0](LICENSE).
